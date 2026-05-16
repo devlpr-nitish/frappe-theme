@@ -25,6 +25,8 @@ MANIFEST
 
 # Environments
 .env
+.env.*
+!.env.example
 .venv
 env/
 venv/
@@ -36,6 +38,10 @@ venv.bak/
 node_modules/
 jspm_packages/
 
+# Build output
+*.comp.js
+frappe_theme/public/dist/
+
 # IDEs and editors
 .vscode/
 .vs/
@@ -44,7 +50,7 @@ jspm_packages/
 *.kdev4
 *.DS_Store
 *.swp
-*.comp.js
+*.swo
 .wnf-lang-status
 *debug.log
 
@@ -53,3 +59,15 @@ jspm_packages/
 
 # Aider AI Chat
 .aider*
+
+# Frappe bench artefacts (present when app lives inside a bench)
+sites/
+logs/
+config/
+env/
+Procfile
+
+# pytest / coverage
+.pytest_cache/
+.coverage
+htmlcov/

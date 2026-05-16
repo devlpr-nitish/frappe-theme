@@ -1,9 +1,9 @@
 app_name = "frappe_theme"
 app_title = "Frappe Theme"
-app_publisher = "Nitish"
-app_description = "this is a custom frappe app for theme color, like you can give color to navbar, sidebar, and other ui elements like buttons."
+app_publisher = "Nitish Kumar"
+app_description = "Real-time UI theming for Frappe Desk — customize sidebar colors, brand palette, typography, and layout from a single settings page."
 app_email = "devlprnitish@gmail.com"
-app_license = "mit"
+app_license = "MIT"
 
 # Apps
 # ------------------
@@ -26,7 +26,10 @@ app_license = "mit"
 
 # include js, css files in header of desk.html
 # app_include_css = "/assets/frappe_theme/css/frappe_theme.css"
-# app_include_js = "/assets/frappe_theme/js/frappe_theme.js"
+app_include_js = [
+	"/assets/frappe_theme/js/theme_desk.js",
+	"/assets/frappe_theme/js/form_sidebar_buttons.js",
+]
 
 # include js, css files in header of web template
 # web_include_css = "/assets/frappe_theme/css/frappe_theme.css"

@@ -1,10 +1,10 @@
 [project]
 name = "frappe_theme"
 authors = [
-    { name = "Nitish", email = "devlprnitish@gmail.com"}
+    { name = "Nitish Kumar", email = "devlprnitish@gmail.com" }
 ]
-description = "this is a custom frappe app for theme color, like you can give color to navbar, sidebar, and other ui elements like buttons."
-requires-python = ">=3.14"
+description = "Real-time UI theming for Frappe Desk — customize sidebar colors, brand palette, typography, and layout from a single settings page."
+requires-python = ">=3.10"
 readme = "README.md"
 dynamic = ["version"]
 dependencies = [
@@ -25,7 +25,7 @@ packages = []
 
 [tool.ruff]
 line-length = 110
-target-version = "py314"
+target-version = "py310"
 
 [tool.ruff.lint]
 select = [
