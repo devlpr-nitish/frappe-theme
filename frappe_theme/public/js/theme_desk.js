@@ -1,8 +1,5 @@
 (function () {
 
-	// ─── SETTINGS ─────────────────────────────────────────────────────────────
-	// Loaded once from the server, cached locally for the page lifetime.
-
 	let _settings = null;        // null = not yet loaded
 	let _loading  = false;
 	const _queue  = [];          // callbacks waiting for first load
@@ -47,12 +44,6 @@
 		if (raw != null && String(raw).trim() !== "") return String(raw).trim();
 		return (fallback === null || fallback === undefined) ? null : fallback;
 	}
-
-	// ─── SIDEBAR CSS ──────────────────────────────────────────────────────────
-	// Inject CSS for the left sidebar using current settings.
-	// Uses hard-coded defaults so the sidebar looks branded even before
-	// settings are fetched from the server.
-
 	const STYLE_SIDEBAR = "frappe-theme-sidebar";
 	const STYLE_ICONS   = "frappe-theme-icons";
 
@@ -75,6 +66,22 @@
 			&& `.body-sidebar .standard-sidebar-item .text-muted{color:${themeColor("text_muted",null)}!important;}`;
 		const borderRule  = themeColor("border_default", null)
 			&& `.body-sidebar{border-color:${themeColor("border_default",null)}!important;}`;
+
+		// Title area (breadcrumbs + page title bar) — all text/icon nodes
+		const tp = themeColor("text_primary", null);
+		const titleAreaRule = tp && `
+			.flex.title-area .navbar-breadcrumbs a,
+			.flex.title-area .navbar-breadcrumbs li.disabled a,
+			.flex.title-area .title-text,
+			.flex.title-area .title-text-form,
+			.flex.title-area .worksapce-breadcrumb,
+			.flex.title-area .indicator-pill,
+			.flex.title-area .indicator-pill span,
+			.flex.title-area .more-button,
+			.flex.title-area .more-button svg,
+			.flex.title-area .navbar-breadcrumbs svg,
+			.flex.title-area svg{color:${tp}!important;fill:${tp}!important;}
+		`;
 
 		let el = document.getElementById(STYLE_SIDEBAR);
 		if (!el) {
@@ -123,9 +130,10 @@
 			.body-sidebar .dropdown-navbar-user .dropdown-item{color:${text}!important;}
 			.body-sidebar .dropdown-navbar-user .dropdown-item:hover{color:${inverse}!important;background:linear-gradient(135deg,rgba(34,193,195,.2),rgba(30,144,255,.22))!important;}
 			.container>.row:first-child{background-color:${primary}!important;}
-			${canvasRule || ""}
-			${mutedRule  || ""}
-			${borderRule || ""}
+			${canvasRule    || ""}
+			${mutedRule     || ""}
+			${borderRule    || ""}
+			${titleAreaRule || ""}
 		`;
 	}
 
@@ -198,25 +206,94 @@
 		".form-footer{display:none!important;}"
 	);
 
+	const setSearchBarCSS = makeStyleToggle(
+		"frappe-theme-search-bar",
+		".desktop-search-wrapper,.navbar-search-bar{display:none!important;}"
+	);
+
+	function applySidebarBranding() {
+		const s       = getSettings();
+		const logoUrl = (s.left_sidebar_app_logo || "").trim();
+
+		$(".sidebar-item-icon .header-logo").each(function () {
+			const $wrap        = $(this);
+			const $existingImg = $wrap.find("img:not(.ft-logo)");
+
+			if (logoUrl) {
+				if ($existingImg.length) {
+					// Case 1: already an <img> (app with an image logo) — swap src
+					$existingImg.attr("src", logoUrl);
+				} else {
+					// Case 2: SVG icon-container — hide it, inject <img class="ft-logo">
+					$wrap.find(".icon-container").hide();
+					let $ftImg = $wrap.find("img.ft-logo");
+					if (!$ftImg.length) {
+						$ftImg = $("<img>")
+							.addClass("ft-logo")
+							.css({ width: "32px", height: "32px", objectFit: "contain" });
+						$wrap.prepend($ftImg);
+					}
+					$ftImg.attr("src", logoUrl).show();
+				}
+			} else {
+				// Logo cleared — restore icon-container and remove injected img
+				$wrap.find(".icon-container").show();
+				$wrap.find("img.ft-logo").remove();
+			}
+		});
+
+		// Title text
+		if ((s.left_sidebar_app_title || "").trim()) {
+			$(".sidebar-item-label.header-title").text(s.left_sidebar_app_title.trim());
+		}
+
+		// Subtitle text
+		if ((s.left_sidebar_app_subtitle || "").trim()) {
+			$(".sidebar-item-label.header-subtitle").text(s.left_sidebar_app_subtitle.trim());
+		}
+	}
+
 	function applyLayoutToggles() {
 		// Apply cached values immediately (no flash), then confirm from server
 		const s = getSettings();
 		if (s.hide_left_sidebar)  setLeftSidebarCSS(true);
 		if (s.hide_right_sidebar) setRightSidebarCSS(true);
 		if (s.hide_form_footer)   setFormFooterCSS(true);
+		if (s.hide_search_bar)    setSearchBarCSS(true);
 
 		frappe.call({
 			method: "frappe.client.get_value",
 			args: {
 				doctype: "Theme Settings",
-				fieldname: ["hide_left_sidebar", "hide_right_sidebar", "hide_form_footer"],
+				fieldname: ["hide_left_sidebar", "hide_right_sidebar", "hide_form_footer", "hide_search_bar"],
 			},
 		}).then(function (r) {
 			const msg = r?.message || {};
 			setLeftSidebarCSS(!!(msg.hide_left_sidebar));
 			setRightSidebarCSS(!!(msg.hide_right_sidebar));
 			setFormFooterCSS(!!(msg.hide_form_footer));
+			setSearchBarCSS(!!(msg.hide_search_bar));
 		}).catch(function () {});
+	}
+
+	var _searchKeyBlockerInstalled = false;
+
+	function installSearchKeyBlocker() {
+		if (_searchKeyBlockerInstalled) return;
+		_searchKeyBlockerInstalled = true;
+
+		window.addEventListener("keydown", function (e) {
+			const s = getSettings();
+			if (!s.hide_search_bar) return;
+
+			const key  = (e.key || "").toLowerCase();
+			const ctrl = e.ctrlKey || e.metaKey; // Ctrl on Win/Linux, Cmd on Mac
+			if (ctrl && (key === "k" || key === "g")) {
+				e.stopImmediatePropagation();
+				e.stopPropagation();
+				e.preventDefault();
+			}
+		}, true /* capture phase */);
 	}
 
 	// ─── SETUP ────────────────────────────────────────────────────────────────
@@ -228,9 +305,16 @@
 			injectIconCSS();
 			injectFontSizeCSS();
 			applyLayoutToggles();
+			applySidebarBranding();
+			// Re-run after a short delay to catch any late sidebar renders
+			setTimeout(applySidebarBranding, 300);
 		});
 
-		// 2. Reload sidebar icons after form render
+		// 2. Install Ctrl+K / Ctrl+G blocker immediately (before settings load so
+		//    there is no gap window — getSettings() reads the cached value live).
+		installSearchKeyBlocker();
+
+		// 3. Reload sidebar icons after form render
 		if (frappe.ui && frappe.ui.form && frappe.ui.form.Form) {
 			var proto = frappe.ui.form.Form.prototype;
 			var _origRender = proto.render;
@@ -244,19 +328,41 @@
 			}
 		}
 
-		// 3. When Theme Settings are saved → reload sidebar CSS live
-		frappe.realtime.on("doc_update", function (data) {
-			if (data.doctype !== "Theme Settings") return;
+		// 4. When Theme Settings are saved → apply layout toggles instantly from the
+		//    event payload (no AJAX), then reload sidebar colors in the background.
+		frappe.realtime.on("theme_settings_changed", function (data) {
+			// Merge toggle values into the cache immediately so getSettings() is
+			// up-to-date for the keyboard blocker and any other live readers.
+			if (_settings) {
+				Object.assign(_settings, data);
+			} else {
+				_settings = Object.assign({}, data);
+			}
+
+			// Apply layout toggles instantly — data came straight from the server
+			// via WebSocket, so no extra AJAX call is needed here.
+			setLeftSidebarCSS(!!(data.hide_left_sidebar));
+			setRightSidebarCSS(!!(data.hide_right_sidebar));
+			setFormFooterCSS(!!(data.hide_form_footer));
+			setSearchBarCSS(!!(data.hide_search_bar));
+
+			// Apply sidebar branding instantly from the merged cache.
+			applySidebarBranding();
+
+			// Reload full settings in the background so sidebar colors stay fresh.
 			reloadSettings(function () {
 				injectSidebarCSS();
 				injectIconCSS();
 				injectFontSizeCSS();
-				applyLayoutToggles();
+				applyLayoutToggles(); // final confirm from server values
 			});
 		});
 
-		// 4. Re-apply right-sidebar hide on route changes
-		$(document).on("page-change app-route-change", applyLayoutToggles);
+		// 5. Re-apply layout toggles and custom logo on route changes
+		$(document).on("page-change app-route-change", function () {
+			applyLayoutToggles();
+			applySidebarBranding();
+		});
 		if (frappe.router && frappe.router.on) {
 			frappe.router.on("change", applyLayoutToggles);
 		}

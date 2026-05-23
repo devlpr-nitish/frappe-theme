@@ -16,6 +16,10 @@ class ThemeSettings(Document):
 	hide_form_footer: DF.Check
 	hide_left_sidebar: DF.Check
 	hide_right_sidebar: DF.Check
+	hide_search_bar: DF.Check
+	left_sidebar_app_logo: DF.Attach | None
+	left_sidebar_app_subtitle: DF.Data | None
+	left_sidebar_app_title: DF.Data | None
 	left_sidebar_bg: DF.Color | None
 	left_sidebar_main_icon_bg: DF.Color | None
 	left_sidebar_sub_icons_color: DF.Color | None
@@ -38,8 +42,20 @@ class ThemeSettings(Document):
 	# end: auto-generated types
 
 	def on_update(self) -> None:
-		"""Broadcast a realtime event so all open browser sessions can react immediately."""
+		"""Broadcast a realtime event so all open browser sessions can react immediately.
+
+		All four toggle values are included in the payload so the client can apply
+		layout changes instantly — without a round-trip AJAX call.
+		"""
 		frappe.publish_realtime(
 			"theme_settings_changed",
-			{"hide_right_sidebar": 1 if self.get("hide_right_sidebar") else 0},
+			{
+				"hide_left_sidebar":     1 if self.hide_left_sidebar  else 0,
+				"hide_right_sidebar":    1 if self.hide_right_sidebar else 0,
+				"hide_form_footer":      1 if self.hide_form_footer   else 0,
+				"hide_search_bar":       1 if self.hide_search_bar    else 0,
+				"left_sidebar_app_logo":     self.left_sidebar_app_logo     or "",
+				"left_sidebar_app_title":    self.left_sidebar_app_title    or "",
+				"left_sidebar_app_subtitle": self.left_sidebar_app_subtitle or "",
+			},
 		)

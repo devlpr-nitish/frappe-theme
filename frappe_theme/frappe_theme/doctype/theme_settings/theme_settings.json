@@ -1,15 +1,17 @@
 {
  "actions": [],
- "allow_rename": 0,
- "creation": "2026-05-14 00:00:00.000000",
+ "creation": "2026-05-14 00:00:00",
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
   "tab_sidebar",
   "section_sidebar_background",
   "left_sidebar_bg",
+  "left_sidebar_app_title",
+  "left_sidebar_app_subtitle",
   "column_break_sb1",
   "left_sidebar_main_icon_bg",
+  "left_sidebar_app_logo",
   "section_sidebar_text",
   "left_sidebar_text_color",
   "left_sidebar_subtext_color",
@@ -22,6 +24,7 @@
   "hide_left_sidebar",
   "hide_right_sidebar",
   "hide_form_footer",
+  "hide_search_bar",
   "section_navbar_buttons",
   "navbar_show_print",
   "navbar_show_assign",
@@ -269,11 +272,32 @@
    "fieldtype": "Select",
    "label": "Font Size",
    "options": "Small\nMedium\nLarge"
+  },
+  {
+   "default": "0",
+   "fieldname": "hide_search_bar",
+   "fieldtype": "Check",
+   "label": "Hide Search Bar"
+  },
+  {
+   "fieldname": "left_sidebar_app_title",
+   "fieldtype": "Data",
+   "label": "Left Sidebar App Title"
+  },
+  {
+   "fieldname": "left_sidebar_app_subtitle",
+   "fieldtype": "Data",
+   "label": "Left Sidebar App Subtitle"
+  },
+  {
+   "fieldname": "left_sidebar_app_logo",
+   "fieldtype": "Attach",
+   "label": "Left Sidebar App Logo"
   }
  ],
  "issingle": 1,
  "links": [],
- "modified": "2026-05-16 00:00:00.000000",
+ "modified": "2026-05-24 02:30:14.447460",
  "modified_by": "Administrator",
  "module": "Frappe Theme",
  "name": "Theme Settings",
@@ -281,22 +305,18 @@
  "permissions": [
   {
    "create": 1,
-   "delete": 0,
-   "email": 0,
-   "print": 0,
    "read": 1,
    "role": "System Manager",
-   "share": 0,
    "write": 1
   },
   {
    "email": 1,
    "print": 1,
    "read": 1,
-   "report": 1,
    "role": "All"
   }
  ],
+ "row_format": "Dynamic",
  "sort_field": "modified",
  "sort_order": "DESC",
  "states": [],
